@@ -1,9 +1,10 @@
 import { Suspense, type ComponentType, type LazyExoticComponent } from 'react'
 import { KeepAlive } from 'react-activation'
-import { Navigate, useLocation, useRoutes } from 'react-router-dom'
+import { Navigate, Outlet, useLocation, useRoutes } from 'react-router-dom'
 import { Spin } from 'antd'
 import BasicLayout from '@/layouts/BasicLayout'
 import { useAdminProfile } from '@/hooks/usePermission'
+import { getToken } from '@/utils/auth'
 import LoginPage from '@/pages/Login'
 import LoginCallback from '@/pages/Login/callback'
 import ForbiddenPage from '@/pages/Forbidden'
@@ -61,17 +62,22 @@ export default function AppRouter() {
     { path: '/login/callback', element: <LoginCallback /> },
     {
       path: '/',
-      element: <BasicLayout />,
+      element: getToken() ? <Outlet /> : <Navigate to="/login" replace />,
       children: [
         {
-          index: true,
-          element: <Navigate to="/dashboard" replace state={{ entry: true }} />,
+          element: <BasicLayout />,
+          children: [
+            {
+              index: true,
+              element: <Navigate to="/dashboard" replace state={{ entry: true }} />,
+            },
+            ...appRoutes.map(({ path, Component, meta }) => ({
+              path,
+              element: <GuardedPage code={meta.permission} Page={Component} />,
+            })),
+            { path: '*', element: <NotFoundPage /> },
+          ],
         },
-        ...appRoutes.map(({ path, Component, meta }) => ({
-          path,
-          element: <GuardedPage code={meta.permission} Page={Component} />,
-        })),
-        { path: '*', element: <NotFoundPage /> },
       ],
     },
   ])
