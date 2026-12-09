@@ -4,12 +4,8 @@ import { useMemo, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import SmartTable from '@/components/SmartTable'
 import { type SmartColumn } from '@/components/TableToolbar'
-import { fetchLowSatisfaction } from './api'
-import {
-  FEEDBACK_REASONS,
-  type FeedbackReasonCode,
-  type LowSatisfactionItem,
-} from './model'
+import { fetchFeedbackReasons, fetchLowSatisfaction } from './api'
+import { type LowSatisfactionItem } from './model'
 import './index.scss'
 
 function formatTime(val: string | null) {
@@ -20,7 +16,7 @@ function formatTime(val: string | null) {
 
 type FilterForm = {
   keyword?: string
-  reason?: FeedbackReasonCode
+  reason?: string
 }
 
 export default function AiFeedbackPage() {
@@ -29,7 +25,11 @@ export default function AiFeedbackPage() {
   const [page, setPage] = useState(1)
   const [pageSize, setPageSize] = useState(25)
   const [keyword, setKeyword] = useState('')
-  const [reason, setReason] = useState<'' | FeedbackReasonCode>('')
+  const [reason, setReason] = useState('')
+  const { data: feedbackReasons = [] } = useQuery({
+    queryKey: ['ai-feedback-reasons'],
+    queryFn: ({ signal }) => fetchFeedbackReasons(signal),
+  })
 
   const { data: listData, isFetching: loading, refetch } = useQuery({
     queryKey: ['ai-feedback', keyword, reason, page, pageSize],
@@ -141,7 +141,7 @@ export default function AiFeedbackPage() {
           <Select
             allowClear
             placeholder="全部原因"
-            options={FEEDBACK_REASONS.map((item) => ({
+            options={feedbackReasons.map((item) => ({
               value: item.code,
               label: item.label,
             }))}

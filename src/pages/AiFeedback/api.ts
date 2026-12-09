@@ -1,11 +1,15 @@
 import request from '@/utils/request'
-import type { FeedbackReasonCode, LowSatisfactionResult } from './model'
+import type { FeedbackReason, LowSatisfactionResult } from './model'
 
 export interface LowSatisfactionParams {
   keyword: string
-  reason: '' | FeedbackReasonCode
+  reason: string
   page: number
   pageSize: number
+}
+
+export function fetchFeedbackReasons(signal?: AbortSignal) {
+  return request.get<FeedbackReason[]>('/api/ai/feedback-reasons', { signal })
 }
 
 /** 低满意问题榜 */
