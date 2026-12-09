@@ -146,6 +146,13 @@ export default function UserList() {
         width: 180,
         render: (val: string) => val || '-',
       },
+      {
+        title: '更新时间',
+        key: 'update_time',
+        dataIndex: 'update_time',
+        width: 180,
+        render: (val: string | null) => val || '-',
+      },
     ],
     [],
   )

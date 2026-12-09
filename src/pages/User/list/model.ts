@@ -4,6 +4,7 @@ export interface UserItem {
   username: string | null
   avatar: string | null
   create_time: string
+  update_time: string | null
   province: string | null
   birthday: string | null
   profession: string | null
